@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:crashlytics_demo/crash_scenarios.dart';
 import 'package:crashlytics_demo/main.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -52,7 +51,6 @@ void main() {
   test('each scenario fails with its own error type', () async {
     expect(showShippingCity, throwsA(isA<TypeError>()));
     expect(showFirstCartItem, throwsStateError);
-    expect(payWithUnavailableService, throwsA(isA<PlatformException>()));
     await expectLater(loadInvalidPrice(), throwsFormatException);
     expect(showLastGalleryPhoto, throwsRangeError);
     expect(readUserAge, throwsA(isA<TypeError>()));
@@ -62,5 +60,12 @@ void main() {
     expect(decodeOrderResponse, throwsFormatException);
     await expectLater(fetchInventory(), throwsA(isA<TimeoutException>()));
     expect(applyCoupon, throwsA(isA<CouponExpiredException>()));
+  });
+
+  test('the payment scenario handles an unavailable service', () {
+    expect(
+      payWithUnavailableService(),
+      'Payment unavailable: PAYMENT_UNAVAILABLE',
+    );
   });
 }
