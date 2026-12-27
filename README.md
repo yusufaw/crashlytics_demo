@@ -15,6 +15,10 @@ No Firebase CLI needed. In your test Firebase project, register the apps and dow
 
 ## Send a crash
 
-1. Run `fvm flutter run` and tap a scenario.
-2. Fully close the app and reopen it from the home screen.
-3. Open Crashlytics in the Firebase console and wait a few minutes.
+1. Run `fvm flutter run` and tap a scenario, or tap **Run all**.
+2. Each scenario shows **Crashed** (with the error) or **No crash** once its bug is fixed. Crashes
+   are sent to Crashlytics as fatal errors.
+3. If a report does not arrive, fully close the app and reopen it from the home screen.
+4. On iOS, upload the build's dSYM, or the crashes stay unprocessed:
+   `ios/Pods/FirebaseCrashlytics/upload-symbols -gsp ios/Runner/GoogleService-Info.plist -p ios build/ios/Debug-iphonesimulator/Runner.app.dSYM`
+5. Open Crashlytics in the Firebase console and wait a few minutes.
