@@ -96,10 +96,16 @@ String showFirstCartItem() {
 }
 
 String payWithUnavailableService() {
-  throw PlatformException(
-    code: 'PAYMENT_UNAVAILABLE',
-    message: 'Payment service is not available',
-  );
+  try {
+    // The demo payment service is down, so every charge request fails.
+    throw PlatformException(
+      code: 'PAYMENT_UNAVAILABLE',
+      message: 'Payment service is not available',
+    );
+  } on PlatformException catch (error) {
+    // Show the failure in the list instead of letting it escape the tap.
+    return 'Payment unavailable: ${error.code}';
+  }
 }
 
 Future<double> loadInvalidPrice() async {
