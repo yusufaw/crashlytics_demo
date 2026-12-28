@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
-
 /// Deliberate bugs that produce distinct Crashlytics issues.
 ///
 /// Each [run] either throws (the bug is still there) or returns a value that
@@ -27,8 +25,8 @@ const crashScenarios = [
     showFirstCartItem,
   ),
   CrashScenario(
-    'PlatformException',
-    'Calls a payment service that fails',
+    'Payment unavailable',
+    'Calls a payment service that is not available',
     payWithUnavailableService,
   ),
   CrashScenario(
@@ -95,12 +93,25 @@ String showFirstCartItem() {
   return cart.first;
 }
 
-String payWithUnavailableService() {
-  throw PlatformException(
-    code: 'PAYMENT_UNAVAILABLE',
-    message: 'Payment service is not available',
-  );
+/// Minimal stand-in for the payment SDK, which reports its own availability.
+class PaymentService {
+  const PaymentService({this.isAvailable = true});
+
+  final bool isAvailable;
+
+  String pay(String orderId) {
+    if (!isAvailable) {
+      return 'Payment for $orderId failed: service not available';
+    }
+    return 'Paid $orderId';
+  }
 }
+
+const _paymentService = PaymentService(isAvailable: false);
+
+/// An unavailable service is an expected condition, so the failure is returned
+/// to the caller instead of escaping as an error.
+String payWithUnavailableService() => _paymentService.pay('order-42');
 
 Future<double> loadInvalidPrice() async {
   await Future<void>.delayed(const Duration(milliseconds: 300));
